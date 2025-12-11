@@ -1,0 +1,636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HFT Algorithm Design</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Courier New', monospace;
+            background: #0a0e27;
+            color: #00ff41;
+            padding: 1%;
+            overflow-x: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #1a1f3a 0%, #0f1729 100%);
+            border: 1px solid #00ff41;
+            padding: 8px 1%;
+            margin-bottom: 1%;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        
+        .header h1 {
+            font-size: 14px;
+            color: #00ff41;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .status-bar {
+            display: flex;
+            justify-content: space-between;
+            font-size: 9px;
+            color: #0ff;
+            margin-top: 4px;
+            padding-top: 4px;
+            border-top: 1px solid #00ff4133;
+        }
+        
+        .tabs {
+            display: flex;
+            gap: 1%;
+            margin-bottom: 1%;
+            overflow-x: auto;
+        }
+        
+        .tab {
+            flex: 1;
+            background: #1a1f3a;
+            border: 1px solid #00ff41;
+            padding: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 10px;
+            transition: all 0.3s;
+            white-space: nowrap;
+        }
+        
+        .tab:hover {
+            background: #00ff4122;
+        }
+        
+        .tab.active {
+            background: #00ff41;
+            color: #0a0e27;
+            font-weight: bold;
+        }
+        
+        .content {
+            display: none;
+        }
+        
+        .content.active {
+            display: block;
+        }
+        
+        .card {
+            background: #1a1f3a;
+            border: 1px solid #00ff41;
+            padding: 1%;
+            margin-bottom: 1%;
+            position: relative;
+        }
+        
+        .card-header {
+            font-size: 12px;
+            color: #0ff;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #00ff4133;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .card-body {
+            font-size: 10px;
+            line-height: 1.6;
+            color: #00ff41;
+        }
+        
+        .metric {
+            display: flex;
+            justify-content: space-between;
+            padding: 6px 1%;
+            margin: 4px 0;
+            background: #0f1729;
+            border-left: 2px solid #0ff;
+        }
+        
+        .metric-label {
+            color: #888;
+        }
+        
+        .metric-value {
+            color: #00ff41;
+            font-weight: bold;
+        }
+        
+        .code-block {
+            background: #0f1729;
+            border: 1px solid #00ff4133;
+            padding: 8px;
+            margin: 8px 0;
+            font-size: 9px;
+            overflow-x: auto;
+            color: #0ff;
+        }
+        
+        .badge {
+            display: inline-block;
+            padding: 2px 6px;
+            font-size: 8px;
+            background: #00ff41;
+            color: #0a0e27;
+            border-radius: 2px;
+            margin-left: 6px;
+        }
+        
+        .badge.warning {
+            background: #ff9500;
+        }
+        
+        .badge.danger {
+            background: #ff3b30;
+            color: #fff;
+        }
+        
+        .list-item {
+            padding: 6px 1%;
+            margin: 4px 0;
+            background: #0f1729;
+            border-left: 2px solid #00ff41;
+            font-size: 10px;
+        }
+        
+        .accordion {
+            background: #1a1f3a;
+            border: 1px solid #00ff41;
+            margin-bottom: 1%;
+        }
+        
+        .accordion-header {
+            padding: 8px 1%;
+            cursor: pointer;
+            font-size: 11px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            color: #0ff;
+        }
+        
+        .accordion-header:hover {
+            background: #00ff4122;
+        }
+        
+        .accordion-content {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            padding: 0 1%;
+            font-size: 10px;
+        }
+        
+        .accordion-content.open {
+            max-height: 2000px;
+            padding: 8px 1%;
+        }
+        
+        .chart-container {
+            background: #0f1729;
+            padding: 1%;
+            margin: 8px 0;
+            border: 1px solid #00ff4133;
+        }
+        
+        .chart-bar {
+            height: 20px;
+            background: linear-gradient(90deg, #00ff41 0%, #0ff 100%);
+            margin: 4px 0;
+            position: relative;
+            animation: grow 1s ease;
+        }
+        
+        @keyframes grow {
+            from { width: 0; }
+        }
+        
+        .chart-label {
+            font-size: 9px;
+            margin-bottom: 2px;
+            color: #888;
+        }
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1%;
+        }
+        
+        .grid-item {
+            background: #0f1729;
+            padding: 8px;
+            border: 1px solid #00ff4133;
+            text-align: center;
+        }
+        
+        .grid-item-value {
+            font-size: 16px;
+            color: #00ff41;
+            font-weight: bold;
+            margin-bottom: 4px;
+        }
+        
+        .grid-item-label {
+            font-size: 8px;
+            color: #888;
+        }
+        
+        .pulse {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background: #00ff41;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1><span class="pulse"></span> HFT Algorithm Design Studio</h1>
+        <div class="status-bar">
+            <span>LATENCY: <span id="latency">0.42μs</span></span>
+            <span>TICK: <span id="tick">2.1ms</span></span>
+            <span>CPU: <span id="cpu">34%</span></span>
+        </div>
+    </div>
+
+    <div class="tabs">
+        <div class="tab active" onclick="showTab('strategies')">STRATEGIES</div>
+        <div class="tab" onclick="showTab('architecture')">ARCHITECTURE</div>
+        <div class="tab" onclick="showTab('optimization')">OPTIMIZATION</div>
+        <div class="tab" onclick="showTab('risk')">RISK MGMT</div>
+        <div class="tab" onclick="showTab('coding')">STEP-BY-STEP</div>
+        <div class="tab" onclick="showTab('tips')">TIPS & TRICKS</div>
+    </div>
+
+    <div id="strategies" class="content active">
+        <div class="card">
+            <div class="card-header">
+                <span>CORE STRATEGIES</span>
+                <span class="badge">LIVE</span>
+            </div>
+            <div class="card-body">
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>Market Making</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <p style="margin-bottom:8px">Continuously quote bid/ask prices to capture spread profit.</p>
+                        <div class="metric">
+                            <span class="metric-label">Target Spread</span>
+                            <span class="metric-value">0.01-0.03%</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Inventory Limit</span>
+                            <span class="metric-value">±5000 shares</span>
+                        </div>
+                        <div class="code-block">if (inventory > max_pos):<br>&nbsp;&nbsp;adjust_quotes(skew=-0.5)<br>elif (inventory < -max_pos):<br>&nbsp;&nbsp;adjust_quotes(skew=0.5)</div>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>Statistical Arbitrage</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <p style="margin-bottom:8px">Exploit price divergences between correlated instruments.</p>
+                        <div class="metric">
+                            <span class="metric-label">Z-Score Threshold</span>
+                            <span class="metric-value">±2.5σ</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Mean Reversion Time</span>
+                            <span class="metric-value">15-60 sec</span>
+                        </div>
+                        <div class="code-block">spread = price_A - beta * price_B<br>z_score = (spread - mean) / std<br>if abs(z_score) > threshold:<br>&nbsp;&nbsp;execute_pairs_trade()</div>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>Momentum Ignition</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <p style="margin-bottom:8px">Detect early momentum signals and front-run moves.</p>
+                        <div class="metric">
+                            <span class="metric-label">Detection Window</span>
+                            <span class="metric-value">50-200ms</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Volume Spike</span>
+                            <span class="metric-value">>3x avg</span>
+                        </div>
+                        <div class="code-block">if (vol_ratio > 3.0 and<br>&nbsp;&nbsp;&nbsp;&nbsp;price_change > 0.15%):<br>&nbsp;&nbsp;enter_position(direction)<br>&nbsp;&nbsp;set_exit(ticks=5, time=2s)</div>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>Latency Arbitrage</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <p style="margin-bottom:8px">Capitalize on speed advantages across venues.</p>
+                        <div class="metric">
+                            <span class="metric-label">Edge Required</span>
+                            <span class="metric-value"><10μs</span>
+                        </div>
+                        <div class="metric">
+                            <span class="metric-label">Success Rate</span>
+                            <span class="metric-value">65-75%</span>
+                        </div>
+                        <div class="code-block">for venue in venues:<br>&nbsp;&nbsp;if venue.price != ref_price:<br>&nbsp;&nbsp;&nbsp;&nbsp;if latency_edge(venue) > 5μs:<br>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;snipe_order(venue)</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>SIGNAL GENERATION</span>
+            </div>
+            <div class="card-body">
+                <div class="list-item">• Order book imbalance (bid/ask volume ratio)</div>
+                <div class="list-item">• Trade flow toxicity indicators</div>
+                <div class="list-item">• Microstructure noise filtering</div>
+                <div class="list-item">• Cross-venue price discrepancies</div>
+                <div class="list-item">• Time & sales pattern recognition</div>
+                <div class="list-item">• Quote stuffing detection</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="architecture" class="content">
+        <div class="card">
+            <div class="card-header">
+                <span>SYSTEM ARCHITECTURE</span>
+                <span class="badge warning">CRITICAL</span>
+            </div>
+            <div class="card-body">
+                <div class="chart-container">
+                    <div class="chart-label">Network Layer (Kernel Bypass)</div>
+                    <div class="chart-bar" style="width:95%"></div>
+                    
+                    <div class="chart-label">Market Data Handler (Lock-Free)</div>
+                    <div class="chart-bar" style="width:88%"></div>
+                    
+                    <div class="chart-label">Strategy Engine (C++)</div>
+                    <div class="chart-bar" style="width:92%"></div>
+                    
+                    <div class="chart-label">Order Management (FPGA)</div>
+                    <div class="chart-bar" style="width:98%"></div>
+                    
+                    <div class="chart-label">Risk Engine (Real-time)</div>
+                    <div class="chart-bar" style="width:85%"></div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>LATENCY BUDGET</span>
+            </div>
+            <div class="card-body">
+                <div class="metric">
+                    <span class="metric-label">Market Data Receipt</span>
+                    <span class="metric-value">0.2μs</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Signal Processing</span>
+                    <span class="metric-value">0.8μs</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Decision Logic</span>
+                    <span class="metric-value">0.3μs</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Order Submission</span>
+                    <span class="metric-value">0.5μs</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Network Transit</span>
+                    <span class="metric-value">1.2μs</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">TOTAL LATENCY</span>
+                    <span class="metric-value">3.0μs</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>TECHNOLOGY STACK</span>
+            </div>
+            <div class="card-body">
+                <div class="list-item">• C++20 with template metaprogramming</div>
+                <div class="list-item">• DPDK for kernel bypass networking</div>
+                <div class="list-item">• Lock-free ring buffers (SPSC/MPMC)</div>
+                <div class="list-item">• CPU pinning & NUMA optimization</div>
+                <div class="list-item">• FPGA acceleration (Xilinx/Intel)</div>
+                <div class="list-item">• 10Gb/40Gb direct market access</div>
+                <div class="list-item">• Co-location in exchange datacenters</div>
+            </div>
+        </div>
+    </div>
+
+    <div id="optimization" class="content">
+        <div class="card">
+            <div class="card-header">
+                <span>PERFORMANCE OPTIMIZATION</span>
+            </div>
+            <div class="card-body">
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>CPU Optimization</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="list-item">• Branch prediction optimization</div>
+                        <div class="list-item">• Cache-friendly data structures</div>
+                        <div class="list-item">• SIMD vectorization (AVX-512)</div>
+                        <div class="list-item">• Avoid dynamic memory allocation</div>
+                        <div class="list-item">• Compiler flags: -O3 -march=native</div>
+                        <div class="code-block">// Use stack allocation<br>alignas(64) Order orders[1024];<br>// Prefetch next iteration<br>__builtin_prefetch(&data[i+1]);</div>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>Network Optimization</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="list-item">• UDP multicast for market data</div>
+                        <div class="list-item">• TCP_NODELAY for order entry</div>
+                        <div class="list-item">• SO_RCVBUF/SO_SNDBUF tuning</div>
+                        <div class="list-item">• Kernel bypass (DPDK, OpenOnload)</div>
+                        <div class="list-item">• Zero-copy packet processing</div>
+                        <div class="code-block">// Set socket options<br>setsockopt(sock, TCP_NODELAY, 1);<br>setsockopt(sock, SO_RCVBUF, 2MB);<br>// Pin to NIC IRQ CPU<br>set_cpu_affinity(nic_cpu);</div>
+                    </div>
+                </div>
+
+                <div class="accordion">
+                    <div class="accordion-header" onclick="toggleAccordion(this)">
+                        <span>Memory Management</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="accordion-content">
+                        <div class="list-item">• Object pools for frequent allocations</div>
+                        <div class="list-item">• Huge pages (2MB/1GB)</div>
+                        <div class="list-item">• NUMA-aware memory placement</div>
+                        <div class="list-item">• Lock-free data structures</div>
+                        <div class="list-item">• Memory alignment (64-byte)</div>
+                        <div class="code-block">// Huge page allocation<br>mmap(nullptr, size,<br>&nbsp;&nbsp;PROT_READ|PROT_WRITE,<br>&nbsp;&nbsp;MAP_PRIVATE|MAP_HUGETLB,<br>&nbsp;&nbsp;-1, 0);</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>BACKTESTING METRICS</span>
+            </div>
+            <div class="card-body">
+                <div class="grid">
+                    <div class="grid-item">
+                        <div class="grid-item-value">2.47</div>
+                        <div class="grid-item-label">SHARPE RATIO</div>
+                    </div>
+                    <div class="grid-item">
+                        <div class="grid-item-value">18.3%</div>
+                        <div class="grid-item-label">MAX DRAWDOWN</div>
+                    </div>
+                    <div class="grid-item">
+                        <div class="grid-item-value">67.2%</div>
+                        <div class="grid-item-label">WIN RATE</div>
+                    </div>
+                    <div class="grid-item">
+                        <div class="grid-item-value">1.85</div>
+                        <div class="grid-item-label">PROFIT FACTOR</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="risk" class="content">
+        <div class="card">
+            <div class="card-header">
+                <span>RISK CONTROLS</span>
+                <span class="badge danger">CRITICAL</span>
+            </div>
+            <div class="card-body">
+                <div class="metric">
+                    <span class="metric-label">Max Position Size</span>
+                    <span class="metric-value">$500K per symbol</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Daily Loss Limit</span>
+                    <span class="metric-value">-$50K (auto-halt)</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Order Rate Limit</span>
+                    <span class="metric-value">500 msg/sec</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Fat Finger Check</span>
+                    <span class="metric-value">10x avg order size</span>
+                </div>
+                <div class="metric">
+                    <span class="metric-label">Kill Switch Latency</span>
+                    <span class="metric-value"><100μs</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>PRE-TRADE CHECKS</span>
+            </div>
+            <div class="card-body">
+                <div class="list-item">✓ Credit limit verification</div>
+                <div class="list-item">✓ Position limit enforcement</div>
+                <div class="list-item">✓ Price reasonability (±10% ref)</div>
+                <div class="list-item">✓ Duplicate order detection</div>
+                <div class="list-item">✓ Market hours validation</div>
+                <div class="list-item">✓ Symbol whitelist check</div>
+                <div class="list-item">✓ Regulatory compliance (RegNMS)</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>MONITORING & ALERTS</span>
+            </div>
+            <div class="card-body">
+                <div class="code-block">// Real-time P&L monitoring<br>if (realized_pnl < daily_limit):<br>&nbsp;&nbsp;halt_all_trading()<br>&nbsp;&nbsp;send_alert(CRITICAL)<br>&nbsp;&nbsp;flatten_positions()</div>
+                <div class="code-block">// Latency spike detection<br>if (order_latency > 50μs):<br>&nbsp;&nbsp;log_warning()<br>&nbsp;&nbsp;if (latency > 200μs):<br>&nbsp;&nbsp;&nbsp;&nbsp;switch_backup_venue()</div>
+            </div>
+        </div>
+
+        <div class="card">
+            <div class="card-header">
+                <span>COMPLIANCE REQUIREMENTS</span>
+            </div>
+            <div class="card-body">
+                <div class="list-item">• Audit trail for all orders (millisecond precision)</div>
+                <div class="list-item">• Market manipulation detection (spoofing, layering)</div>
+                <div class="list-item">• Erroneous order prevention (SEC Rule 15c3-5)</div>
+                <div class="list-item">• Best execution reporting (MiFID II / RegNMS)</div>
+                <div class="list-item">• Circuit breaker coordination</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showTab(tabName) {
+            const tabs = document.querySelectorAll('.tab');
+            const contents = document.querySelectorAll('.content');
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            contents.forEach(c => c.classList.remove('active'));
+            
+            event.target.classList.add('active');
+            document.getElementById(tabName).classList.add('active');
+        }
+
+        function toggleAccordion(header) {
+            const content = header.nextElementSibling;
+            const arrow = header.querySelector('span:last-child');
+            
+            content.classList.toggle('open');
+            arrow.textContent = content.classList.contains('open') ? '▲' : '▼';
+        }
+
+        // Simulate live metrics
+        function updateMetrics() {
+            document.getElementById('latency').textContent = (Math.random() * 0.5 + 0.3).toFixed(2) + 'μs';
+            document.getElementById('tick').textContent = (Math.random() * 1 + 1.5).toFixed(1) + 'ms';
+            document.getElementById('cpu').textContent = Math.floor(Math.random() * 20 + 30) + '%';
+        }
+
+        setInterval(updateMetrics, 2000);
+    </script>
+</body>
+</html>
